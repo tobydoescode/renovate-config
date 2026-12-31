@@ -1,0 +1,25 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "For Python projects: track requires-python in pyproject.toml and bump every Python pin in one PR. An add-on, it does not include the default preset.",
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Track requires-python, which no built-in manager updates, so it moves with .python-version instead of silently drifting behind it",
+      "managerFilePatterns": ["/^pyproject\\.toml$/"],
+      "matchStrings": [
+        "requires-python\\s*=\\s*\"[^\"]*?(?<currentValue>\\d+\\.\\d+(?:\\.\\d+)?)\""
+      ],
+      "depNameTemplate": "python",
+      "datasourceTemplate": "docker",
+      "versioningTemplate": "docker"
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "One PR for every Python pin, so they cannot move independently",
+      "matchDepNames": ["python"],
+      "groupName": "python",
+      "separateMinorPatch": false
+    }
+  ]
+}

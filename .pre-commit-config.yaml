@@ -1,0 +1,13 @@
+# Validates every preset in this repo with Renovate's own validator. A broken preset breaks
+# Renovate in every repository that extends it.
+default_install_hook_types: [pre-commit, commit-msg]
+
+repos:
+  - repo: https://github.com/tobydoescode/pre-commit-config
+    rev: v0.2.0
+    hooks:
+      - id: renovate-config-validator
+        # The hook only looks at Renovate's own config file names by default. Presets here
+        # are named after what they do, so match every JSON file at the repo root.
+        files: ^[^/]+\.json$
+      - id: commit-msg

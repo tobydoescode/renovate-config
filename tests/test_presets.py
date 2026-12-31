@@ -85,15 +85,58 @@ def test_validator_hook_covers_every_renovate_file():
     assert not pattern.search("package.json")
 
 
-def test_default_automerges_only_patch_updates():
-    # Every repository inherits this. Minor and major updates are meant to wait for review.
-    rules = load_preset("default")["packageRules"]
-    automerged = [rule for rule in rules if rule.get("automerge")]
+OWN_REPOS = ["tobydoescode/**", "https://github.com/tobydoescode/**"]
 
-    assert automerged
-    for rule in automerged:
-        assert rule["matchUpdateTypes"] == ["patch"]
+
+def default_rules() -> list:
+    return load_preset("default")["packageRules"]
+
+
+def rules_for(manager: str) -> list:
+    return [rule for rule in default_rules() if manager in rule.get("matchManagers", [])]
+
+
+def test_default_automerges_patch_updates_and_the_owners_own_repositories_only():
+    # Every repository inherits this. Other people's minor and major updates wait for
+    # review; a release of one of the owner's shared repositories is already reviewed.
+    automerged = [rule for rule in default_rules() if rule.get("automerge")]
+
     assert "automerge" not in load_preset("default")
+    assert [rule["matchUpdateTypes"] for rule in automerged] == [["patch"], ["patch", "minor"]]
+    assert "matchPackageNames" not in automerged[0]
+    assert automerged[1]["matchPackageNames"] == OWN_REPOS
+
+
+def test_own_repository_rule_overrides_the_minor_hold():
+    # Later rules win. Placed before the minor rule, this one would lose to it.
+    rules = default_rules()
+    own = next(i for i, rule in enumerate(rules) if rule.get("matchPackageNames") == OWN_REPOS)
+    minor = next(i for i, rule in enumerate(rules) if rule.get("matchUpdateTypes") == ["minor"])
+
+    assert own > minor
+
+
+def test_major_updates_never_automerge():
+    for rule in default_rules():
+        if rule.get("automerge"):
+            assert "major" not in rule["matchUpdateTypes"], rule
+
+
+def test_commit_types_say_what_kind_of_change_an_update_is():
+    # None of these may be fix or feat: the commit type decides whether a release is cut,
+    # and a bump of a pin must not release the repository that holds the pin.
+    assert [rule["semanticCommitType"] for rule in rules_for("github-actions")] == ["ci"]
+    for manager in ("pre-commit", "renovate-config", "git-submodules"):
+        types = [r["semanticCommitType"] for r in rules_for(manager) if "semanticCommitType" in r]
+        assert types == ["chore"], manager
+
+
+def test_submodules_are_updated_and_not_blocked_by_the_release_age():
+    # The manager is off unless enabled. A submodule tag has no release date, and by
+    # default an update without one never counts as old enough.
+    assert load_preset("default")["git-submodules"] == {"enabled": True}
+    behaviours = [r["minimumReleaseAgeBehaviour"] for r in rules_for("git-submodules") if "minimumReleaseAgeBehaviour" in r]
+    assert behaviours == ["timestamp-optional"]
 
 
 def test_default_never_automerges_a_release_the_moment_it_is_published():

@@ -1,6 +1,6 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "description": "Base for every repository: Renovate's recommended config, PRs assigned to the owner, patch updates automerged once 2 days old, minor updates held 2 days and major updates 30 days, both for review. Releases of the owner's own shared repositories automerge up to minor. Commit types: ci for GitHub Actions updates, chore for hook, preset and submodule updates. Git submodules are updated.",
+  "description": "Base for every repository: Renovate's recommended config, PRs assigned to the owner, patch updates automerged once 2 days old, minor updates held 2 days and major updates 30 days, both for review. Releases of the owner's own shared repositories automerge up to minor, with no wait. Commit types: ci for GitHub Actions updates, chore for hook, preset and submodule updates. Git submodules are updated.",
   "extends": ["config:recommended"],
   "assignees": ["tobydoescode"],
   "git-submodules": {
@@ -23,11 +23,11 @@
       "minimumReleaseAge": "30 days"
     },
     {
-      "description": "A release of one of the owner's own shared repositories is already reviewed, so take it without waiting for a merge, up to minor. Must come after the minor rule to override it. Submodules are matched by URL.",
+      "description": "A release of one of the owner's own shared repositories is already reviewed, so take it at once, up to minor: no merge to wait for and no release age. Must come after the patch and minor rules to override them. Submodules are matched by URL.",
       "matchPackageNames": ["tobydoescode/**", "https://github.com/tobydoescode/**"],
       "matchUpdateTypes": ["patch", "minor"],
       "automerge": true,
-      "minimumReleaseAge": "2 days"
+      "minimumReleaseAge": null
     },
     {
       "description": "A submodule tag has no release date, and by default an update without one never counts as old enough. Treat it as old enough.",

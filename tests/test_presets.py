@@ -139,11 +139,19 @@ def test_submodules_are_updated_and_not_blocked_by_the_release_age():
     assert behaviours == ["timestamp-optional"]
 
 
-def test_default_never_automerges_a_release_the_moment_it_is_published():
+def test_other_peoples_releases_never_automerge_the_moment_they_are_published():
     # Automerge has no reviewer, so the release age is the only thing between a bad or
-    # hijacked release and main. Any rule that automerges must also make it wait.
-    rules = load_preset("default")["packageRules"]
+    # hijacked release and main. The owner's own repositories are the one exception: their
+    # releases are taken at once.
+    for rule in default_rules():
+        if rule.get("automerge") and rule.get("matchPackageNames") != OWN_REPOS:
+            assert rule["minimumReleaseAge"] == "2 days", rule
 
-    for rule in rules:
-        if rule.get("automerge"):
-            assert "minimumReleaseAge" in rule, rule
+
+def test_own_repositories_are_taken_without_waiting():
+    (own,) = [rule for rule in default_rules() if rule.get("matchPackageNames") == OWN_REPOS]
+
+    # null switches the wait off. The key must be present to override the 2 days the
+    # patch and minor rules set.
+    assert "minimumReleaseAge" in own
+    assert own["minimumReleaseAge"] is None

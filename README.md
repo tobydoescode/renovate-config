@@ -57,6 +57,32 @@ A pinned repository only changes when its pin does. Renovate raises a PR to move
 a new release appears, so each change here arrives as a reviewable PR in each repository
 instead of everywhere at once.
 
+## Tracking a version no manager reads
+
+Renovate only updates versions it has a manager for. A tool version in a workflow `env`
+block, an action input default, a Taskfile variable or a shell script is invisible to it. The
+`default` preset fixes that with one convention: put a comment on the line above the version.
+
+```yaml
+env:
+  # renovate: datasource=github-releases depName=rhysd/actionlint extractVersion=^v(?<version>.+)$
+  ACTIONLINT_VERSION: "1.7.12"
+```
+
+- `datasource` and `depName` are required. Optional fields follow in this order:
+  `packageName`, `versioning`, `extractVersion`.
+- The line below must be an assignment whose value is the version and nothing else:
+  `KEY: value`, `KEY=value`, `KEY := value`, `KEY ?= value`, or the same after `ARG`, `ENV` or
+  `export`. Quotes are fine.
+- The value may be an image reference, in which case the tag is the version:
+  `GO_IMAGE: golang:1.26-alpine` with `datasource=docker depName=golang`.
+- It is read in workflows and composite actions, `Taskfile.yml`, `Makefile` and `*.mk`,
+  `*.sh`, `Dockerfile*` and `build.yaml`.
+
+A version buried in a command has to move to its own line first. Instead of
+`go install example.com/tool@v1.2.3`, set `TOOL_VERSION: v1.2.3` with the comment above it and
+use the variable in the command.
+
 ## Overriding a preset
 
 Renovate applies `extends` first, in order, then the repository's own config on top.

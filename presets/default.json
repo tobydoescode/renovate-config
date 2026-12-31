@@ -20,6 +20,25 @@
     "**/.config/mise/locks/**"
   ],
   "gitIgnoredAuthors": ["41898282+github-actions[bot]@users.noreply.github.com"],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "A version on the line below a '# renovate: datasource=... depName=...' comment, in a workflow, composite action, Taskfile, Makefile, shell script, Dockerfile or add-on build file. For versions no built-in manager reads. Optional fields after depName, in this order: packageName, versioning, extractVersion. The value may be bare (1.2.3) or an image reference (name:1.2.3), of which the tag is the version, and must be the last thing on its line.",
+      "managerFilePatterns": [
+        "/(^|/)\\.github/(workflows|actions)/.+\\.ya?ml$/",
+        "/(^|/)action\\.ya?ml$/",
+        "/(^|/)Taskfile\\.ya?ml$/",
+        "/(^|/)Makefile$/",
+        "/\\.mk$/",
+        "/\\.sh$/",
+        "/(^|/)(Dockerfile|Containerfile)[^/]*$/",
+        "/(^|/)build\\.ya?ml$/"
+      ],
+      "matchStrings": [
+        "#\\s*renovate:\\s*datasource=(?<datasource>\\S+)\\s+depName=(?<depName>\\S+)(?:\\s+packageName=(?<packageName>\\S+))?(?:\\s+versioning=(?<versioning>\\S+))?(?:\\s+extractVersion=(?<extractVersion>\\S+))?\\s*\\n\\s*(?:(?:ARG|ENV|export)\\s+)?[A-Za-z_][A-Za-z0-9_.-]*\\s*(?::=|\\?=|=|:)\\s*[\"']?(?:[^:\\s\"']+:)?(?<currentValue>[^\"'\\s]+)[\"']?[ \\t]*(?:\\r?\\n|$)"
+      ]
+    }
+  ],
   "packageRules": [
     {
       "matchUpdateTypes": ["patch"],

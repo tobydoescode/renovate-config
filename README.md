@@ -8,7 +8,7 @@ repository extends the presets it wants and keeps only what is specific to it in
 
 | Preset | Reference | What it does |
 |---|---|---|
-| `default` | `github>tobydoescode/renovate-config//presets/default` | Renovate's `config:recommended`, PRs assigned to `tobydoescode`, patch updates automerged once 2 days old, minor updates held 2 days and major updates 30 days, neither automerged. Releases of `tobydoescode` repositories automerge up to minor, with no wait. Commit types: `ci` for GitHub Actions updates, `chore` for hook, preset and submodule updates. Git submodules are updated. |
+| `default` | `github>tobydoescode/renovate-config//presets/default` | Renovate's `config:recommended`, PRs assigned to `tobydoescode`, patch updates automerged once 2 days old, minor updates held 2 days and major updates 30 days, neither automerged. Releases of `tobydoescode` repositories automerge up to minor, with no wait. Commit types: `ci` for GitHub Actions updates, `chore` for hook, preset and submodule updates. Git submodules and pre-commit hook revisions are updated. Test directories are scanned (Renovate's recommended config ignores them); fixture directories are not. Commits by the GitHub Actions bot on a Renovate branch, such as a lockfile refresh, do not stop Renovate updating it. |
 | `python` | `github>tobydoescode/renovate-config//presets/python` | Tracks `requires-python` in the root `pyproject.toml`, and groups every dependency named `python` (`.python-version`, `.tool-versions`, `requires-python`, Docker images) into one PR. |
 
 `python` is an add-on. It does not include `default`, so a Python project lists both.
@@ -49,7 +49,7 @@ Add `#` and a release tag to read the preset as it was at that release:
 
 ```json
 {
-  "extends": ["github>tobydoescode/renovate-config//presets/default#v0.1.0"]
+  "extends": ["github>tobydoescode/renovate-config//presets/default#v0.4.0"]
 }
 ```
 

@@ -155,3 +155,30 @@ def test_own_repositories_are_taken_without_waiting():
     # patch and minor rules set.
     assert "minimumReleaseAge" in own
     assert own["minimumReleaseAge"] is None
+
+RELOCK_BOT = "41898282+github-actions[bot]@users.noreply.github.com"
+
+
+def test_hook_revisions_are_updated():
+    # Renovate's pre-commit manager is off unless enabled, and then no `rev:` in a
+    # .pre-commit-config.yaml is ever bumped.
+    assert load_preset("default")["pre-commit"] == {"enabled": True}
+
+
+def test_test_directories_are_not_ignored():
+    # config:recommended ignores **/test/** and **/tests/**. A version pinned in a test
+    # harness, or an action that lives in a directory called `test`, was then never seen.
+    ignored = load_preset("default")["ignorePaths"]
+
+    assert not [path for path in ignored if "test" in path]
+    # Setting the option replaces Renovate's list, so the rest of it is repeated here.
+    for path in ("**/node_modules/**", "**/vendor/**", "**/examples/**", "**/__fixtures__/**"):
+        assert path in ignored
+    # Sample data, not dependencies of the repository.
+    assert "**/fixtures/**" in ignored
+
+
+def test_relock_commits_do_not_block_renovates_own_pull_requests():
+    # A CI job that commits a refreshed lockfile to Renovate's branch is another author.
+    # By default Renovate then treats the PR as hand-edited and stops updating it.
+    assert load_preset("default")["gitIgnoredAuthors"] == [RELOCK_BOT]

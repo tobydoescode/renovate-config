@@ -1,11 +1,25 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "description": "Base for every repository: Renovate's recommended config, PRs assigned to the owner, patch updates automerged once 2 days old, minor updates held 2 days and major updates 30 days, both for review. Releases of the owner's own shared repositories automerge up to minor, with no wait. Commit types: ci for GitHub Actions updates, chore for hook, preset and submodule updates. Git submodules are updated.",
+  "description": "Base for every repository: Renovate's recommended config, PRs assigned to the owner, patch updates automerged once 2 days old, minor updates held 2 days and major updates 30 days, both for review. Releases of the owner's own shared repositories automerge up to minor, with no wait. Commit types: ci for GitHub Actions updates, chore for hook, preset and submodule updates. Git submodules and pre-commit hook revisions are updated. Test directories are scanned, unlike in config:recommended, which ignores them; fixture directories are not. Commits by the GitHub Actions bot on a Renovate branch, such as a lockfile refresh, do not stop Renovate updating it.",
   "extends": ["config:recommended"],
   "assignees": ["tobydoescode"],
   "git-submodules": {
     "enabled": true
   },
+  "pre-commit": {
+    "enabled": true
+  },
+  "ignorePaths": [
+    "**/node_modules/**",
+    "**/bower_components/**",
+    "**/vendor/**",
+    "**/examples/**",
+    "**/__fixtures__/**",
+    "**/fixtures/**",
+    "**/.mise/locks/**",
+    "**/.config/mise/locks/**"
+  ],
+  "gitIgnoredAuthors": ["41898282+github-actions[bot]@users.noreply.github.com"],
   "packageRules": [
     {
       "matchUpdateTypes": ["patch"],

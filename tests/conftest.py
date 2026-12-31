@@ -17,14 +17,13 @@ def load_preset(name: str) -> dict:
     return json.loads((PRESETS_DIR / f"{name}.json").read_text())
 
 
-def json_files() -> list[Path]:
-    """Every JSON file in the repo, relative to its root, outside tool directories."""
-    skipped = {".git", ".venv", "node_modules"}
-    return sorted(
-        path.relative_to(REPO_ROOT)
-        for path in REPO_ROOT.rglob("*.json")
-        if not skipped & set(path.relative_to(REPO_ROOT).parts)
-    )
+def renovate_files() -> list[Path]:
+    """Every Renovate config in the repo, relative to its root.
+
+    That is each JSON file under presets/, at any depth, and the repo's own renovate.json.
+    """
+    presets = (path.relative_to(REPO_ROOT) for path in PRESETS_DIR.rglob("*.json"))
+    return sorted([*presets, Path("renovate.json")])
 
 
 def python_regex(pattern: str) -> re.Pattern[str]:

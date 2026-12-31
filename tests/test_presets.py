@@ -10,7 +10,7 @@ import re
 
 import pytest
 
-from conftest import PRESETS_DIR, REPO, REPO_ROOT, json_files, load_preset, preset_names
+from conftest import REPO, REPO_ROOT, load_preset, preset_names, renovate_files
 
 README = (REPO_ROOT / "README.md").read_text()
 
@@ -55,7 +55,7 @@ def test_readme_references_resolve():
         assert (REPO_ROOT / referenced_file(reference)).is_file(), reference
 
 
-@pytest.mark.parametrize("path", json_files(), ids=str)
+@pytest.mark.parametrize("path", renovate_files(), ids=str)
 def test_extends_references_resolve(path):
     config = json.loads((REPO_ROOT / path).read_text())
 
@@ -71,7 +71,7 @@ def test_extends_references_resolve(path):
         assert target.is_file(), f"{path} extends {reference}"
 
 
-def test_validator_hook_covers_every_json_file():
+def test_validator_hook_covers_every_renovate_file():
     # The hook only validates files its pattern matches. A preset outside the pattern
     # would never be checked, and nothing would say so.
     hook_config = (REPO_ROOT / ".pre-commit-config.yaml").read_text()
@@ -79,11 +79,10 @@ def test_validator_hook_covers_every_json_file():
     assert len(patterns) == 1
     pattern = re.compile(patterns[0])
 
-    files = json_files()
-
-    assert PRESETS_DIR.relative_to(REPO_ROOT) / "default.json" in files
-    for path in files:
+    for path in renovate_files():
         assert pattern.search(path.as_posix()), path
+    # Not Renovate config: the validator would reject it.
+    assert not pattern.search(".releaserc.json")
 
 
 def test_default_automerges_only_patch_updates():

@@ -40,8 +40,22 @@ A Python project:
 }
 ```
 
-Renovate reads a preset from this repository's default branch each time it runs, so a change
-merged here reaches every repository on its next run. Nothing is released or tagged.
+Written like this, Renovate reads the preset from this repository's default branch each time
+it runs, so a change merged here reaches every repository on its next run.
+
+### Pinning to a release
+
+Add `#` and a release tag to read the preset as it was at that release:
+
+```json
+{
+  "extends": ["github>tobydoescode/renovate-config//presets/default#v0.1.0"]
+}
+```
+
+A pinned repository only changes when its pin does. Renovate raises a PR to move the pin when
+a new release appears, so each change here arrives as a reviewable PR in each repository
+instead of everywhere at once.
 
 ## Overriding a preset
 
@@ -96,6 +110,25 @@ uv run --locked pre-commit run --all-files    # Renovate's own validator
   first run downloads Node and Renovate into pre-commit's cache, which is large and takes
   about half a minute. `uv run pre-commit install` runs it on every commit.
 
-Neither check can tell whether a valid rule does what was intended. That only shows when
+## Releases
+
+The `release` workflow cuts releases; tags are never made by hand. On every push to `main`,
+once the tests pass, [semantic-release](https://semantic-release.gitbook.io/) reads the
+Conventional Commit messages since the last tag and, if any warrant it, tags a new version and
+creates a GitHub Release:
+
+- `fix:` or `perf:` gives a patch release (`v0.1.0` to `v0.1.1`)
+- `feat:` gives a minor release (`v0.1.0` to `v0.2.0`)
+- a `!` after the type or a `BREAKING CHANGE:` footer gives a major release (`v0.1.0` to
+  `v1.0.0`)
+- `docs:`, `style:`, `refactor:`, `test:`, `build:`, `ci:` and `chore:` give none
+
+So a commit that changes what a preset does must be a `fix:` or a `feat:`. Under any other
+type it is not released, and repositories pinned to a release never receive it.
+
+Versions start at `v0.1.0`. The `v0.0.0` tag on the first commit is only the baseline
+semantic-release counts from.
+
+Neither check above can tell whether a valid rule does what was intended. That only shows when
 Renovate runs. This repository extends its own presets, so a preset that breaks or stops
 resolving raises a config error here first.

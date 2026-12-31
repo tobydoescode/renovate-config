@@ -94,3 +94,13 @@ def test_default_automerges_only_patch_updates():
     for rule in automerged:
         assert rule["matchUpdateTypes"] == ["patch"]
     assert "automerge" not in load_preset("default")
+
+
+def test_default_never_automerges_a_release_the_moment_it_is_published():
+    # Automerge has no reviewer, so the release age is the only thing between a bad or
+    # hijacked release and main. Any rule that automerges must also make it wait.
+    rules = load_preset("default")["packageRules"]
+
+    for rule in rules:
+        if rule.get("automerge"):
+            assert "minimumReleaseAge" in rule, rule

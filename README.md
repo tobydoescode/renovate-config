@@ -8,7 +8,7 @@ repository extends the presets it wants and keeps only what is specific to it in
 
 | Preset | Reference | What it does |
 |---|---|---|
-| `default` | `github>tobydoescode/renovate-config//presets/default` | Renovate's `config:recommended`, PRs assigned to `tobydoescode`, patch updates automerged, minor updates held 7 days and major updates 30 days, neither automerged. |
+| `default` | `github>tobydoescode/renovate-config//presets/default` | Renovate's `config:recommended`, PRs assigned to `tobydoescode`, patch updates automerged once 2 days old, minor updates held 2 days and major updates 30 days, neither automerged. |
 | `python` | `github>tobydoescode/renovate-config//presets/python` | Tracks `requires-python` in the root `pyproject.toml`, and groups every dependency named `python` (`.python-version`, `.tool-versions`, `requires-python`, Docker images) into one PR. |
 
 `python` is an add-on. It does not include `default`, so a Python project lists both.

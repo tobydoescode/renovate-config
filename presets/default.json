@@ -1,17 +1,18 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "description": "Base for every repository: Renovate's recommended config, PRs assigned to the owner, patch updates automerged, minor updates held 7 days and major updates 30 days, both for review.",
+  "description": "Base for every repository: Renovate's recommended config, PRs assigned to the owner, patch updates automerged once 2 days old, minor updates held 2 days and major updates 30 days, both for review.",
   "extends": ["config:recommended"],
   "assignees": ["tobydoescode"],
   "packageRules": [
     {
       "matchUpdateTypes": ["patch"],
-      "automerge": true
+      "automerge": true,
+      "minimumReleaseAge": "2 days"
     },
     {
       "matchUpdateTypes": ["minor"],
       "automerge": false,
-      "minimumReleaseAge": "7 days"
+      "minimumReleaseAge": "2 days"
     },
     {
       "matchUpdateTypes": ["major"],

@@ -1,6 +1,6 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["github>tobydoescode/renovate-config"],
+  "extends": ["github>tobydoescode/renovate-config//presets/default"],
   "pre-commit": {
     "enabled": true
   }

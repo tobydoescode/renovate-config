@@ -8,10 +8,14 @@ repository extends the presets it wants and keeps only what is specific to it in
 
 | Preset | Reference | What it does |
 |---|---|---|
-| `default` | `github>tobydoescode/renovate-config` | Renovate's `config:recommended`, PRs assigned to `tobydoescode`, patch updates automerged, minor updates held 7 days and major updates 30 days, neither automerged. |
-| `python` | `github>tobydoescode/renovate-config:python` | Tracks `requires-python` in the root `pyproject.toml`, and groups every dependency named `python` (`.python-version`, `.tool-versions`, `requires-python`, Docker images) into one PR. |
+| `default` | `github>tobydoescode/renovate-config//presets/default` | Renovate's `config:recommended`, PRs assigned to `tobydoescode`, patch updates automerged, minor updates held 7 days and major updates 30 days, neither automerged. |
+| `python` | `github>tobydoescode/renovate-config//presets/python` | Tracks `requires-python` in the root `pyproject.toml`, and groups every dependency named `python` (`.python-version`, `.tool-versions`, `requires-python`, Docker images) into one PR. |
 
 `python` is an add-on. It does not include `default`, so a Python project lists both.
+
+The presets live in `presets/`, so each is referenced by its path. Renovate only finds a
+preset by the short form `github>tobydoescode/renovate-config` when a `default.json` sits at
+the repository root, and there is none here.
 
 ## Usage
 
@@ -20,7 +24,7 @@ Most repositories:
 ```json
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["github>tobydoescode/renovate-config"]
+  "extends": ["github>tobydoescode/renovate-config//presets/default"]
 }
 ```
 
@@ -30,8 +34,8 @@ A Python project:
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
-    "github>tobydoescode/renovate-config",
-    "github>tobydoescode/renovate-config:python"
+    "github>tobydoescode/renovate-config//presets/default",
+    "github>tobydoescode/renovate-config//presets/python"
   ]
 }
 ```
@@ -51,7 +55,7 @@ For example, to keep the default but review patch updates too:
 
 ```json
 {
-  "extends": ["github>tobydoescode/renovate-config"],
+  "extends": ["github>tobydoescode/renovate-config//presets/default"],
   "packageRules": [
     {
       "matchUpdateTypes": ["patch"],
@@ -63,9 +67,10 @@ For example, to keep the default but review patch updates too:
 
 ## Adding a preset
 
-A preset is a JSON file at the repository root, named after what it is for: `go.json` is
-referenced as `github>tobydoescode/renovate-config:go`. A preset can extend other presets, to
-any depth.
+A preset is a JSON file in `presets/`, named after what it is for: `presets/go.json` is
+referenced as `github>tobydoescode/renovate-config//presets/go`. A preset can extend other
+presets, to any depth; one in this repository is written as a relative path, such as
+`./default`.
 
 Put something here once more than one repository needs it. Config that only one repository
 uses stays in that repository.

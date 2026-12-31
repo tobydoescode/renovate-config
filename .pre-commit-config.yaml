@@ -8,6 +8,6 @@ repos:
     hooks:
       - id: renovate-config-validator
         # The hook only looks at Renovate's own config file names by default. Presets here
-        # are named after what they do, so match every JSON file at the repo root.
-        files: ^[^/]+\.json$
+        # are named after what they do, so match everything in presets/ as well.
+        files: ^(presets/[^/]+|renovate)\.json$
       - id: commit-msg

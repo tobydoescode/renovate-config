@@ -81,8 +81,8 @@ def test_validator_hook_covers_every_renovate_file():
 
     for path in renovate_files():
         assert pattern.search(path.as_posix()), path
-    # Not Renovate config: the validator would reject it.
-    assert not pattern.search(".releaserc.json")
+    # Other JSON is not Renovate config: the validator would reject it.
+    assert not pattern.search("package.json")
 
 
 def test_default_automerges_only_patch_updates():

@@ -13,16 +13,5 @@
   },
   "pep621": {
     "rangeStrategy": "update-lockfile"
-  },
-  "customManagers": [
-    {
-      "description": "npm packages the release workflow runs through 'npx -p name@version'.",
-      "customType": "regex",
-      "managerFilePatterns": ["/^\\.github/workflows/.+\\.ya?ml$/"],
-      "matchStrings": [
-        "\\s-p\\s+(?<depName>(?:@[^/\\s]+/)?[^@\\s]+)@(?<currentValue>[^\\s]+)"
-      ],
-      "datasourceTemplate": "npm"
-    }
-  ]
+  }
 }

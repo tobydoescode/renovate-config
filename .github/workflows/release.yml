@@ -14,20 +14,10 @@ jobs:
   test:
     uses: ./.github/workflows/test.yml
 
+  # The release itself is the shared workflow, which also supplies the semantic-release
+  # config: there is no .releaserc.json here.
   release:
     needs: test
-    runs-on: ubuntu-latest
     permissions:
       contents: write
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-
-      - uses: actions/setup-node@v7
-        with:
-          node-version: lts/*
-
-      - run: npx --yes -p semantic-release@26 -p conventional-changelog-conventionalcommits@10 semantic-release
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    uses: tobydoescode/pipeline-config/.github/workflows/semantic-release.yml@v0.1.0
